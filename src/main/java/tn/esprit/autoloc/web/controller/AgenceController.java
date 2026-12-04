@@ -10,7 +10,6 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
-import tn.esprit.autoloc.service.AgenceServiceImpl;
 import tn.esprit.autoloc.service.IAgenceEmployes;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.service.IAgenceSimulation;
@@ -98,6 +97,12 @@ public class AgenceController {
     @PostMapping ("/findByNom")
     public AgenceDTO findByNom(@RequestParam String nom) {
         return agenceMapper.toDTO(agenceService.findByNom(nom));
+    }
+
+    @Operation(summary = "Rechercher les agences par une partie de leur adresse")
+    @GetMapping("/recherche-adresse")
+    public List<AgenceDTO> findByAdresseContaining(@RequestParam String adresse) {
+        return agenceMapper.toDTOList(agenceService.findByAdresseContaining(adresse));
     }
 
 }

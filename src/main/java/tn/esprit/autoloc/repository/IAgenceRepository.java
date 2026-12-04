@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface IAgenceRepository extends JpaRepository<Agence , Long> {
     List<Agence> findByNom(String nom);
+    List<Agence> findByAdresseContaining(String adresse);
 }

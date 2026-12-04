@@ -71,15 +71,20 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     }
     @Override
     public Agence findByNom(String nom) {
-        var List =getRepository().findByNom(nom);
-        if (List.isEmpty()){
+        List<Agence> agences = getRepository().findByNom(nom);
+        if (agences.isEmpty()){
             throw new ResourceNotFoundException(getEntityName(),"Nom",nom);
         }
-        if (List.size()>1){
+        if (agences.size()>1){
             throw new MultiChoicesException(getEntityName(),"Nom",nom);
         }
 
-        return List.get(0);
+        return agences.get(0);
+    }
+
+    @Override
+    public List<Agence> findByAdresseContaining(String adresse) {
+        return getRepository().findByAdresseContaining(adresse);
     }
 
     @Override

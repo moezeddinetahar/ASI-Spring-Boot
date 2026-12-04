@@ -115,6 +115,18 @@ class AgenceServiceImplTest {
     }
 
     @Test
+    void findByAdresseContainingRetourneLesAgencesCorrespondantes() {
+        String fragmentAdresse = "Lac";
+        List<Agence> agences = List.of(
+                agence(1L, "Lac", "71123456"),
+                agence(2L, "Lac Nord", "72222222"));
+        when(repository.findByAdresseContaining(fragmentAdresse)).thenReturn(agences);
+
+        assertThat(service.findByAdresseContaining(fragmentAdresse)).containsExactlyElementsOf(agences);
+        verify(repository).findByAdresseContaining(fragmentAdresse);
+    }
+
+    @Test
     void simulerAdditionneLesTarifsDeTousLesVehicules() {
         Vehicule v1 = new Vehicule();
         Vehicule v2 = new Vehicule();

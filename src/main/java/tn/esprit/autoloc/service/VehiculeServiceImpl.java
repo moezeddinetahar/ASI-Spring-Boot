@@ -11,6 +11,8 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -68,6 +70,12 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
             throw new IllegalArgumentException("Offre non supportée : " + offre);
         }
         return strategie.calculerTotal(vehicule.getTarifJournalier().doubleValue(), nbJours);
+    }
+
+    @Override
+    public List<Vehicule> findByTarifJournalierGreaterThanEqual(BigDecimal tarifMinimum) {
+        return ((IVehiculeRepository) repository)
+                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMinimum);
     }
 
     @Override

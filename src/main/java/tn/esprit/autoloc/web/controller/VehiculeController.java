@@ -8,11 +8,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import tn.esprit.autoloc.web.dto.VehiculeMapper;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -28,6 +28,12 @@ public class VehiculeController {
     @GetMapping
     public List<VehiculeDTO> findAll() {
         return vehiculeMapper.toDTOList(service.findAll());
+    }
+
+    @Operation(summary = "Rechercher les véhicules à partir d'un tarif journalier minimum")
+    @GetMapping("/tarif-minimum")
+    public List<VehiculeDTO> findByTarifJournalierMinimum(@RequestParam BigDecimal valeur) {
+        return vehiculeMapper.toDTOList(service.findByTarifJournalierGreaterThanEqual(valeur));
     }
 
     @Operation(summary = "Consulter un véhicule")

@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tn.esprit.autoloc.exception.MultiChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 
 import java.time.Clock;
@@ -25,6 +26,13 @@ public class GlobalExceptionHandler {
             ResourceNotFoundException ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage(), request);
     }
+    @ExceptionHandler(MultiChoicesException.class)
+    public ResponseEntity<ErrorResponse> handleMultiCoices(
+            MultiChoicesException ex, HttpServletRequest request) {
+        return build(HttpStatus.MULTIPLE_CHOICES, "Multi Choices", ex.getMessage(), request);
+    }
+
+
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(

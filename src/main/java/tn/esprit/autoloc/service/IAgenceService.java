@@ -8,5 +8,6 @@ import java.util.List;
 public interface IAgenceService extends IGenericService<Agence, Long> {
     boolean hasVehicules(Long id);
     Agence findByNom(String nom);
+    List<Agence> findByAdresseContaining(String adresse);
 
 }

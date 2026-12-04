@@ -75,5 +75,10 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return null;
     }
 
+    @Override
+    public List<Agence> findByAdresseContaining(String adresse) {
+        return repository.findByAdresseContaining(adresse);
+    }
+
 
 }

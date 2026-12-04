@@ -22,6 +22,7 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -124,6 +125,21 @@ class VehiculeServiceImplTest {
         assertThatThrownBy(() -> sansOffres.calculTarif(v, 2, VehiculeOffre.STANDARD))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Offre non supportée");
+    }
+
+    @Test
+    void findByTarifJournalierMinimumRetourneLesVehiculesTriesParTarifDecroissant() {
+        BigDecimal tarifMinimum = new BigDecimal("80");
+        List<Vehicule> vehicules = List.of(
+                vehicule(1L, "150"),
+                vehicule(2L, "100"),
+                vehicule(3L, "80"));
+        when(repository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMinimum))
+                .thenReturn(vehicules);
+
+        assertThat(service.findByTarifJournalierGreaterThanEqual(tarifMinimum))
+                .containsExactlyElementsOf(vehicules);
+        verify(repository).findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMinimum);
     }
 
     // ---------- affectations ----------
