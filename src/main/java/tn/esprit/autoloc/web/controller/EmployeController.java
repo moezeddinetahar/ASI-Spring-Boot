@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Employe;
@@ -42,13 +43,13 @@ public class EmployeController {
     @Operation(summary = "Créer un employé")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Employe create(@RequestBody Employe employe) {
+    public Employe create(@Valid @RequestBody Employe employe) {
         return service.create(employe);
     }
 
     @Operation(summary = "Modifier un employé")
     @PutMapping("/{id}")
-    public Employe update(@PathVariable Long id, @RequestBody Employe employe) {
+    public Employe update(@PathVariable Long id, @Valid @RequestBody Employe employe) {
         return service.update(id, employe);
     }
 

@@ -16,13 +16,18 @@ public class Employe {
     private Long idEmploye;
 
     @Column(nullable = false, length = 50)
+    @jakarta.validation.constraints.NotBlank(message = "Le nom est obligatoire.")
+    @jakarta.validation.constraints.Size(max = 50)
     private String nom;
 
     @Column(nullable = false, length = 50)
+    @jakarta.validation.constraints.NotBlank(message = "Le prénom est obligatoire.")
+    @jakarta.validation.constraints.Size(max = 50)
     private String prenom;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
+    @jakarta.validation.constraints.NotNull(message = "Le rôle est obligatoire.")
     private RoleEmploye role;
 
 

@@ -17,12 +17,15 @@ public class Maintenance {
     private Long idMaintenance;
 
     @Column(nullable = false)
+    @jakarta.validation.constraints.NotNull(message = "La date de début est obligatoire.")
     private LocalDate dateDebut;
 
     @Column(nullable = false)
+    @jakarta.validation.constraints.NotNull(message = "La date de fin est obligatoire.")
     private LocalDate dateFin;
 
     @Column(length = 255)
+    @jakarta.validation.constraints.Size(max = 255, message = "La description ne doit pas dépasser 255 caractères.")
     private String description;
 
 

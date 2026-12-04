@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Contrat;
@@ -42,13 +43,13 @@ public class ContratController {
     @Operation(summary = "Créer un contrat")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Contrat create(@RequestBody Contrat contrat) {
+    public Contrat create(@Valid @RequestBody Contrat contrat) {
         return service.create(contrat);
     }
 
     @Operation(summary = "Modifier un contrat")
     @PutMapping("/{id}")
-    public Contrat update(@PathVariable Long id, @RequestBody Contrat contrat) {
+    public Contrat update(@PathVariable Long id, @Valid @RequestBody Contrat contrat) {
         return service.update(id, contrat);
     }
 

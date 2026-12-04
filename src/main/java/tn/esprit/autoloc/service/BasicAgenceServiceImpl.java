@@ -51,6 +51,7 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         existante.setTelephone(agence.getTelephone());
         existante.setAdresse(agence.getAdresse());
         existante.setVille(agence.getVille());
+        existante.setEffectif(agence.getEffectif());
 
         return repository.save(existante);
     }

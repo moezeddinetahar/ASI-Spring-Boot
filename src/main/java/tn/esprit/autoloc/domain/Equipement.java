@@ -19,6 +19,8 @@ public class Equipement {
     private Long idEquipement;
 
     @Column(nullable = false, unique = true, length = 50)
+    @jakarta.validation.constraints.NotBlank(message = "Le libellé est obligatoire.")
+    @jakarta.validation.constraints.Size(max = 50)
     private String libelle;
 
 

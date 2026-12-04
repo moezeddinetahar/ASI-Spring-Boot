@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Reservation;
@@ -42,13 +43,13 @@ public class ReservationController {
     @Operation(summary = "Créer une réservation")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reservation create(@RequestBody Reservation reservation) {
+    public Reservation create(@Valid @RequestBody Reservation reservation) {
         return service.create(reservation);
     }
 
     @Operation(summary = "Modifier une réservation")
     @PutMapping("/{id}")
-    public Reservation update(@PathVariable Long id, @RequestBody Reservation reservation) {
+    public Reservation update(@PathVariable Long id, @Valid @RequestBody Reservation reservation) {
         return service.update(id, reservation);
     }
 

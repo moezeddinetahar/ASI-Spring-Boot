@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Client;
@@ -42,13 +43,13 @@ public class ClientController {
     @Operation(summary = "Créer un client")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody Client client) {
+    public Client create(@Valid @RequestBody Client client) {
         return service.create(client);
     }
 
     @Operation(summary = "Modifier un client")
     @PutMapping("/{id}")
-    public Client update(@PathVariable Long id, @RequestBody Client client) {
+    public Client update(@PathVariable Long id, @Valid @RequestBody Client client) {
         return service.update(id, client);
     }
 

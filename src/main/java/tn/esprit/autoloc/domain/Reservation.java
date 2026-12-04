@@ -17,13 +17,16 @@ public class Reservation {
     private Long idReservation;
 
     @Column(nullable = false)
+    @jakarta.validation.constraints.NotNull(message = "La date de début est obligatoire.")
     private LocalDate dateDebut;
 
     @Column(nullable = false)
+    @jakarta.validation.constraints.NotNull(message = "La date de fin est obligatoire.")
     private LocalDate dateFin;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
+    @jakarta.validation.constraints.NotNull(message = "Le statut est obligatoire.")
     private StatutReservation statut;
 
 

@@ -21,9 +21,12 @@ public class Contrat {
     private Long idContrat;
 
     @Column(nullable = false)
+    @jakarta.validation.constraints.NotNull(message = "La date de signature est obligatoire.")
     private LocalDate dateSignature;
 
     @Column(nullable = false, precision = 10, scale = 2)
+    @jakarta.validation.constraints.NotNull(message = "Le montant total est obligatoire.")
+    @jakarta.validation.constraints.DecimalMin(value = "0.01", message = "Le montant total doit être positif.")
     private BigDecimal montantTotal;
 
     @Column(nullable = false)

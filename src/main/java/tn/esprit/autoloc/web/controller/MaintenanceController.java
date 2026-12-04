@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Maintenance;
@@ -42,13 +43,13 @@ public class MaintenanceController {
     @Operation(summary = "Créer une maintenance")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Maintenance create(@RequestBody Maintenance maintenance) {
+    public Maintenance create(@Valid @RequestBody Maintenance maintenance) {
         return service.create(maintenance);
     }
 
     @Operation(summary = "Modifier une maintenance")
     @PutMapping("/{id}")
-    public Maintenance update(@PathVariable Long id, @RequestBody Maintenance maintenance) {
+    public Maintenance update(@PathVariable Long id, @Valid @RequestBody Maintenance maintenance) {
         return service.update(id, maintenance);
     }
 

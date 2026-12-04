@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.domain.Equipement;
@@ -42,13 +43,13 @@ public class EquipementController {
     @Operation(summary = "Créer un équipement")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Equipement create(@RequestBody Equipement equipement) {
+    public Equipement create(@Valid @RequestBody Equipement equipement) {
         return service.create(equipement);
     }
 
     @Operation(summary = "Modifier un équipement")
     @PutMapping("/{id}")
-    public Equipement update(@PathVariable Long id, @RequestBody Equipement equipement) {
+    public Equipement update(@PathVariable Long id, @Valid @RequestBody Equipement equipement) {
         return service.update(id, equipement);
     }
 

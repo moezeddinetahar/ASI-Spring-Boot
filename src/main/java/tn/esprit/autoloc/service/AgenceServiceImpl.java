@@ -45,6 +45,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
         target.setAdresse(source.getAdresse());
         target.setVille(source.getVille());
         target.setTelephone(source.getTelephone());
+        target.setEffectif(source.getEffectif());
         // les véhicules ne sont pas copiés : ils se gèrent via leur propre service
     }
 
