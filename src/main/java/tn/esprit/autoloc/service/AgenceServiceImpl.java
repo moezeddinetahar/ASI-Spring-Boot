@@ -8,15 +8,20 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultiChoicesException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.io.Rapport;
 import tn.esprit.autoloc.io.RapportConsoleActif;
 import tn.esprit.autoloc.io.RapportFactory;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
+import java.util.List;
+
 @Service
 @Primary
 @RapportConsoleActif   // Decorator : l'en-tête sera affiché sur la console
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implements IAgenceService, IAgenceSimulation, IAgenceEmployes {
+
     private final IVehiculeService vehiculeService;
     private final RapportFactory rapportFactory;
     private final IEmployeService employeService;
@@ -59,6 +64,22 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     public boolean hasVehicules(Long id) {
         Agence agence = findById(id);
         return agence.getVehicules() != null && !agence.getVehicules().isEmpty();
+    }
+
+    private IAgenceRepository getRepository(){
+        return (IAgenceRepository) repository;
+    }
+    @Override
+    public Agence findByNom(String nom) {
+        var List =getRepository().findByNom(nom);
+        if (List.isEmpty()){
+            throw new ResourceNotFoundException(getEntityName(),"Nom",nom);
+        }
+        if (List.size()>1){
+            throw new MultiChoicesException(getEntityName(),"Nom",nom);
+        }
+
+        return List.get(0);
     }
 
     @Override
