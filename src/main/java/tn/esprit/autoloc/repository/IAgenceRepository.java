@@ -12,11 +12,13 @@ public interface IAgenceRepository extends JpaRepository<Agence, Long> {
 
     List<Agence> findByAdresseContaining(String adresse);
 
-    // LEFT JOIN : les agences sans véhicule sont aussi retournées (avec 0)
+    // LEFT JOIN : les agences sans véhicule ni employé sont aussi retournées (avec 0)
+    // COUNT(DISTINCT ...) : les deux jointures multiplient les lignes, on ne compte chaque élément qu'une fois
     @Query("""
-            SELECT new tn.esprit.autoloc.repository.dto.AgenceVehiculesDTO(a.idAgence, a.nom, COUNT(v))
-            FROM Agence a LEFT JOIN a.vehicules v
-            GROUP BY a.idAgence, a.nom
+            SELECT new tn.esprit.autoloc.repository.dto.AgenceVehiculesDTO(
+                a.idAgence, a.nom, a.effectif, COUNT(DISTINCT v.idVehicule), COUNT(DISTINCT e.idEmploye))
+            FROM Agence a LEFT JOIN a.vehicules v LEFT JOIN a.employes e
+            GROUP BY a.idAgence, a.nom, a.effectif
             """)
-    List<AgenceVehiculesDTO> findAllAvecNombreVehicules();
+    List<AgenceVehiculesDTO> findAllAvecNombreVehiculesEtEmployes();
 }

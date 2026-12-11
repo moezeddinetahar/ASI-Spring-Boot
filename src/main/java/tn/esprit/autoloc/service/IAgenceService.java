@@ -11,4 +11,10 @@ public interface IAgenceService extends IGenericService<Agence, Long> {
     Agence findByNom(String nom);
     List<Agence> findByAdresseContaining(String adresse);
     List<AgenceVehiculesDTO> findAllAvecNombreVehicules();
+
+    /**
+     * Compare l'effectif déclaré de chaque agence à son nombre réel d'employés
+     * et rapporte les incohérences.
+     */
+    void controlerEffectif();
 }

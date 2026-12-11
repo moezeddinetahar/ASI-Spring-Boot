@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service;
 
 import org.springframework.context.annotation.Primary;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
@@ -13,10 +14,14 @@ import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.io.AgenceReporterFactory;
 import tn.esprit.autoloc.io.IAgenceReporter;
 import tn.esprit.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.io.ReportType;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.dto.AgenceVehiculesDTO;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @Primary
@@ -82,7 +87,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
 
     @Override
     public List<AgenceVehiculesDTO> findAllAvecNombreVehicules() {
-        return getRepository().findAllAvecNombreVehicules();
+        return getRepository().findAllAvecNombreVehiculesEtEmployes();
     }
 
     @Override
@@ -90,11 +95,37 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
         return getRepository().findByAdresseContaining(adresse);
     }
 
+    /**
+     * Rapport périodique (toutes les 15 secondes) : en-tête puis une ligne par agence
+     * dont l'effectif déclaré ne correspond pas au nombre réel d'employés.
+     */
+    @Override
+    @Scheduled(fixedRate = 15, timeUnit = TimeUnit.SECONDS)
+    @ReportBehavior(type = ReportType.LOGGER)
+    public void controlerEffectif() {
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
+        reporter.putHeader("===== Début du contrôle de l'effectif des agences =====");
+
+        int incoherences = 0;
+        for (AgenceVehiculesDTO agence : getRepository().findAllAvecNombreVehiculesEtEmployes()) {
+            if (!agence.effectifCoherent()) {
+                incoherences++;
+                reporter.putEffectif("Agence #" + agence.idAgence() + " - " + agence.nom()
+                        + " : effectif déclaré " + agence.effectif()
+                        + ", employés réels " + agence.nbEmployes());
+            }
+        }
+
+        reporter.putFooter("===== Fin du contrôle : " + incoherences + " incohérence(s) =====");
+    }
+
+    // Hybride : l'en-tête part dans les journaux, le total est retourné à l'appelant
+    @Override
     @ReportBehavior(type = ReportType.HYBRID)
     public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
         IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
-        Rapport rapport = rapportFactory.creer(getClass());
-        rapport.entete(agence);
+        reporter.putHeader("Agence #" + agence.getIdAgence() + " - " + agence.getNom()
+                + " - Tel : " + agence.getTelephone());
 
         double total = 0;
         if (agence.getVehicules() != null) {
@@ -103,8 +134,8 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
             }
         }
 
-        rapport.total(total);
-        return rapport.contenu();
+        reporter.putTarif(String.format(Locale.ROOT, "Total des tarifs : %.2f", total));
+        return reporter.getString();
     }
 
     /**
@@ -119,8 +150,8 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
 
         // 2. insérer les employés via le service des employés
         //    (lève IllegalArgumentException si un employé est invalide)
-        var nouveaux = agence.getEmployes() == null ? new java.util.ArrayList<Employe>()
-                                                    : new java.util.ArrayList<>(agence.getEmployes());
+        List<Employe> nouveaux = agence.getEmployes() == null ? new ArrayList<>()
+                                                              : new ArrayList<>(agence.getEmployes());
         for (Employe employe : nouveaux) {
             existante.addEmployee(employe);        // symétrie + côté propriétaire renseigné
             employeService.create(employe);

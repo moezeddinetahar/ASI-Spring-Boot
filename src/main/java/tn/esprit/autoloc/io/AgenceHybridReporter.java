@@ -1,13 +1,15 @@
 package tn.esprit.autoloc.io;
 
-import java.util.logging.Logger;
+import lombok.extern.slf4j.Slf4j;
 
+// l'en-tête est journalisé, le reste est accumulé dans la chaîne retournée
+@Slf4j
 public class AgenceHybridReporter implements IAgenceReporter {
-    StringBuilder builder = new StringBuilder();
-    Logger logger = Logger.getLogger(getClass().getName());
+    private final StringBuilder builder = new StringBuilder();
+
     @Override
-    public void putHeader(String header) {
-        logger.info(header);
+    public void putHeader(String msg) {
+        log.info(msg);
     }
 
     @Override

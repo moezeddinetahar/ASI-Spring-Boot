@@ -91,6 +91,12 @@ public class BasicAgenceServiceImpl implements IAgenceService {
 
     @Override
     public List<AgenceVehiculesDTO> findAllAvecNombreVehicules() {
-        return repository.findAllAvecNombreVehicules();
+        return repository.findAllAvecNombreVehiculesEtEmployes();
+    }
+
+    // implémentation de base : pas de planification, pas de rapport
+    @Override
+    public void controlerEffectif() {
+        throw new UnsupportedOperationException("Contrôle de l'effectif non disponible dans l'implémentation de base");
     }
 }

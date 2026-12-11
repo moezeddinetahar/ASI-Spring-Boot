@@ -2,8 +2,17 @@ package tn.esprit.autoloc.io;
 
 import java.lang.reflect.Method;
 
-public class AgenceReporterFactory {
+/**
+ * Crée le reporter correspondant à l'annotation {@link ReportBehavior}
+ * de la méthode appelante (STRING par défaut).
+ */
+public final class AgenceReporterFactory {
+
+    private AgenceReporterFactory() {
+    }
+
     public static IAgenceReporter createReport(Object caller) {
+        // frame 0 = createReport, frame 1 = la méthode qui l'appelle
         String callerMethodName = StackWalker.getInstance()
                 .walk(frames -> frames
                         .skip(1)
@@ -25,6 +34,4 @@ public class AgenceReporterFactory {
 
         return new AgenceStringReporter();
     }
-
-    private AgenceReporterFactory(){}
 }

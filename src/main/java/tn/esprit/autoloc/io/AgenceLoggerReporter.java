@@ -1,22 +1,23 @@
 package tn.esprit.autoloc.io;
 
-import java.util.logging.Logger;
+import lombok.extern.slf4j.Slf4j;
 
+// tout est journalisé, rien n'est retourné
+@Slf4j
 public class AgenceLoggerReporter implements IAgenceReporter {
-    Logger logger = Logger.getLogger(getClass().getName());
     @Override
     public void putHeader(String msg) {
-        logger.info(msg);
+        log.info(msg);
     }
 
     @Override
     public void putTarif(String msg) {
-        logger.info(msg);
+        log.info(msg);
     }
 
     @Override
     public void putEffectif(String msg) {
-        logger.info(msg);
+        log.warn(msg);
     }
 
     @Override

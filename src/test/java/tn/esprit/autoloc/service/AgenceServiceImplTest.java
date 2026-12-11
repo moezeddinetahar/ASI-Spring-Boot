@@ -12,8 +12,6 @@ import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultiChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.io.Rapport;
-import tn.esprit.autoloc.io.RapportFactory;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.repository.dto.AgenceVehiculesDTO;
 
@@ -26,6 +24,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -39,17 +38,13 @@ class AgenceServiceImplTest {
     @Mock
     private IVehiculeService vehiculeService;
     @Mock
-    private RapportFactory rapportFactory;
-    @Mock
     private IEmployeService employeService;
-    @Mock
-    private Rapport rapport;
 
     private AgenceServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new AgenceServiceImpl(repository, vehiculeService, rapportFactory, employeService);
+        service = new AgenceServiceImpl(repository, vehiculeService, employeService);
     }
 
     private static Agence agence(Long id, String nom, String telephone) {
@@ -137,27 +132,21 @@ class AgenceServiceImplTest {
         Agence a = agence(1L, "Lac", "71123456");
         a.setVehicules(new LinkedHashSet<>(List.of(v1, v2)));
 
-        when(rapportFactory.creer(any())).thenReturn(rapport);
         when(vehiculeService.calculTarif(v1, 3, VehiculeOffre.STANDARD)).thenReturn(100.0);
-        when(vehiculeService.calculTarif(v2, 3, VehiculeOffre.STANDARD)).thenReturn(150.0);
-        when(rapport.contenu()).thenReturn("rapport");
+        when(vehiculeService.calculTarif(v2, 3, VehiculeOffre.STANDARD)).thenReturn(150.25);
 
-        String resultat = service.simuler(a, 3, VehiculeOffre.STANDARD);
-
-        assertThat(resultat).isEqualTo("rapport");
-        verify(rapport).entete(a);
-        verify(rapport).total(250.0);
+        // rapport hybride : l'en-tête est journalisé, seul le total est retourné
+        assertThat(service.simuler(a, 3, VehiculeOffre.STANDARD))
+                .isEqualTo("Total des tarifs : 250.25");
     }
 
     @Test
     void simulerSansVehiculeDonneUnTotalNul() {
         Agence a = agence(1L, "Lac", "71123456");
         a.setVehicules(null);
-        when(rapportFactory.creer(any())).thenReturn(rapport);
-        when(rapport.contenu()).thenReturn("vide");
 
-        assertThat(service.simuler(a, 5, VehiculeOffre.WEEKEND)).isEqualTo("vide");
-        verify(rapport).total(0.0);
+        assertThat(service.simuler(a, 5, VehiculeOffre.WEEKEND)).isEqualTo("Total des tarifs : 0.00");
+        verify(vehiculeService, never()).calculTarif(any(), anyInt(), any());
     }
 
     @Test
@@ -228,9 +217,28 @@ class AgenceServiceImplTest {
 
     @Test
     void findAllAvecNombreVehiculesDelegueAuDepot() {
-        List<AgenceVehiculesDTO> resultat = List.of(new AgenceVehiculesDTO(1L, "Lac", 3L));
-        when(repository.findAllAvecNombreVehicules()).thenReturn(resultat);
+        List<AgenceVehiculesDTO> resultat = List.of(new AgenceVehiculesDTO(1L, "Lac", 2, 3L, 2L));
+        when(repository.findAllAvecNombreVehiculesEtEmployes()).thenReturn(resultat);
 
         assertThat(service.findAllAvecNombreVehicules()).isEqualTo(resultat);
+    }
+
+    // ---------- contrôle de l'effectif ----------
+
+    @Test
+    void effectifCoherentSiEffectifEgalAuNombreDEmployes() {
+        assertThat(new AgenceVehiculesDTO(1L, "Lac", 2, 0L, 2L).effectifCoherent()).isTrue();
+        assertThat(new AgenceVehiculesDTO(2L, "Nord", 5, 0L, 3L).effectifCoherent()).isFalse();
+    }
+
+    @Test
+    void controlerEffectifParcourtToutesLesAgences() {
+        when(repository.findAllAvecNombreVehiculesEtEmployes()).thenReturn(List.of(
+                new AgenceVehiculesDTO(1L, "Lac", 2, 1L, 2L),
+                new AgenceVehiculesDTO(2L, "Nord", 5, 0L, 3L)));
+
+        service.controlerEffectif();
+
+        verify(repository).findAllAvecNombreVehiculesEtEmployes();
     }
 }
