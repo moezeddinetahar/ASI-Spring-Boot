@@ -10,27 +10,25 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.MultiChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.io.Rapport;
-import tn.esprit.autoloc.io.RapportConsoleActif;
-import tn.esprit.autoloc.io.RapportFactory;
+import tn.esprit.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.io.IAgenceReporter;
+import tn.esprit.autoloc.io.ReportBehavior;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.dto.AgenceVehiculesDTO;
 
 import java.util.List;
 
 @Service
 @Primary
-@RapportConsoleActif   // Decorator : l'en-tête sera affiché sur la console
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implements IAgenceService, IAgenceSimulation, IAgenceEmployes {
 
     private final IVehiculeService vehiculeService;
-    private final RapportFactory rapportFactory;
     private final IEmployeService employeService;
 
     public AgenceServiceImpl(IAgenceRepository repository, IVehiculeService vehiculeService,
-                             RapportFactory rapportFactory, IEmployeService employeService) {
+                             IEmployeService employeService) {
         super(repository);
         this.vehiculeService = vehiculeService;
-        this.rapportFactory = rapportFactory;
         this.employeService = employeService;
     }
 
@@ -66,20 +64,25 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
         return agence.getVehicules() != null && !agence.getVehicules().isEmpty();
     }
 
-    private IAgenceRepository getRepository(){
+    private IAgenceRepository getRepository() {
         return (IAgenceRepository) repository;
     }
+
     @Override
     public Agence findByNom(String nom) {
         List<Agence> agences = getRepository().findByNom(nom);
-        if (agences.isEmpty()){
-            throw new ResourceNotFoundException(getEntityName(),"Nom",nom);
+        if (agences.isEmpty()) {
+            throw new ResourceNotFoundException(getEntityName(), "le nom", nom);
         }
-        if (agences.size()>1){
-            throw new MultiChoicesException(getEntityName(),"Nom",nom);
+        if (agences.size() > 1) {
+            throw new MultiChoicesException(getEntityName(), "le nom", nom);
         }
-
         return agences.get(0);
+    }
+
+    @Override
+    public List<AgenceVehiculesDTO> findAllAvecNombreVehicules() {
+        return getRepository().findAllAvecNombreVehicules();
     }
 
     @Override
@@ -87,9 +90,9 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
         return getRepository().findByAdresseContaining(adresse);
     }
 
-    @Override
+    @ReportBehavior(type = ReportType.HYBRID)
     public String simuler(Agence agence, int nbJours, VehiculeOffre offre) {
-        // Factory : le type de rapport dépend des annotations de cette classe
+        IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
         Rapport rapport = rapportFactory.creer(getClass());
         rapport.entete(agence);
 

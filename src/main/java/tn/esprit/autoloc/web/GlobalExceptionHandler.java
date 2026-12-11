@@ -27,12 +27,10 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "Not Found", ex.getMessage(), request);
     }
     @ExceptionHandler(MultiChoicesException.class)
-    public ResponseEntity<ErrorResponse> handleMultiCoices(
+    public ResponseEntity<ErrorResponse> handleMultiChoices(
             MultiChoicesException ex, HttpServletRequest request) {
-        return build(HttpStatus.MULTIPLE_CHOICES, "Multi Choices", ex.getMessage(), request);
+        return build(HttpStatus.MULTIPLE_CHOICES, "Multiple Choices", ex.getMessage(), request);
     }
-
-
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidation(

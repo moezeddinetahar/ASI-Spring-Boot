@@ -36,6 +36,39 @@ public class VehiculeController {
         return vehiculeMapper.toDTOList(service.findByTarifJournalierGreaterThanEqual(valeur));
     }
 
+    @Operation(summary = "Rechercher un véhicule par son immatriculation")
+    @ApiResponse(responseCode = "200", description = "Véhicule trouvé")
+    @ApiResponse(responseCode = "404", description = "Véhicule introuvable")
+    @GetMapping("/immatriculation/{immatriculation}")
+    public VehiculeDTO findByImmatriculation(@PathVariable String immatriculation) {
+        return vehiculeMapper.toDTO(service.findByImmatriculation(immatriculation));
+    }
+
+    @Operation(summary = "Lister les véhicules des agences ayant un effectif minimum")
+    @GetMapping("/effectif-agence")
+    public List<VehiculeDTO> findByEffectifAgenceMinimum(@RequestParam int effectif) {
+        return vehiculeMapper.toDTOList(service.findByEffectifAgenceMinimum(effectif));
+    }
+
+    @Operation(summary = "Lister les marques")
+    @GetMapping("/marques")
+    public List<String> findMarques() {
+        return service.findMarques();
+    }
+
+    @Operation(summary = "Lister les véhicules dont le tarif est supérieur à la moyenne")
+    @GetMapping("/tarif-superieur-moyenne")
+    public List<VehiculeDTO> findTarifSuperieurALaMoyenne() {
+        return vehiculeMapper.toDTOList(service.findTarifSuperieurALaMoyenne());
+    }
+
+    @Operation(summary = "Créer un véhicule par défaut (immatriculation basée sur la date courante)")
+    @PostMapping("/defaut")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDTO createParDefaut() {
+        return vehiculeMapper.toDTO(service.createParDefaut());
+    }
+
     @Operation(summary = "Consulter un véhicule")
     @ApiResponse(responseCode = "200", description = "Véhicule trouvé")
     @ApiResponse(responseCode = "404", description = "Véhicule introuvable")

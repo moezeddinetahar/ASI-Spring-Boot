@@ -5,6 +5,8 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.calcul.OffreStrategy;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -12,22 +14,37 @@ import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> implements IVehiculeService {
 
+    private static final DateTimeFormatter FORMAT_IMMATRICULATION = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+    private static final String VALEUR_DEFAUT = "Defaut";
+    private static final BigDecimal TARIF_DEFAUT = new BigDecimal("50.00");
+
     // Spring injecte tous les beans OffreStrategy : clé = nom du bean (standard, weekend, longueDuree)
     private final Map<String, OffreStrategy> offres;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
+    private final Clock clock;
 
-    public VehiculeServiceImpl(IVehiculeRepository repository, Map<String, OffreStrategy> offres , IAgenceRepository agenceRepository , IEquipementRepository equipementRepository) {
+    public VehiculeServiceImpl(IVehiculeRepository repository, Map<String, OffreStrategy> offres,
+                               IAgenceRepository agenceRepository, IEquipementRepository equipementRepository,
+                               Clock clock) {
         super(repository);
         this.offres = offres;
         this.agenceRepository = agenceRepository;
         this.equipementRepository = equipementRepository;
+        this.clock = clock;
+    }
+
+    private IVehiculeRepository getRepository() {
+        return (IVehiculeRepository) repository;
     }
 
     @Override
@@ -74,8 +91,42 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long> impl
 
     @Override
     public List<Vehicule> findByTarifJournalierGreaterThanEqual(BigDecimal tarifMinimum) {
-        return ((IVehiculeRepository) repository)
-                .findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMinimum);
+        return getRepository().findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifMinimum);
+    }
+
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return getRepository().rechercherParImmatriculation(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException(getEntityName(), "l'immatriculation", immatriculation));
+    }
+
+    @Override
+    public List<Vehicule> findByEffectifAgenceMinimum(int effectif) {
+        return getRepository().rechercherParEffectifAgenceMinimum(effectif);
+    }
+
+    @Override
+    public List<String> findMarques() {
+        return getRepository().listerMarques();
+    }
+
+    @Override
+    public List<Vehicule> findTarifSuperieurALaMoyenne() {
+        return getRepository().rechercherTarifSuperieurALaMoyenne();
+    }
+
+    @Override
+    public Vehicule createParDefaut() {
+        // immatriculation unique : DEF + date/heure courante (17 caractères <= 20)
+        String horodatage = LocalDateTime.now(clock).format(FORMAT_IMMATRICULATION);
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("DEF" + horodatage);
+        vehicule.setMarque(VALEUR_DEFAUT);
+        vehicule.setModele(VALEUR_DEFAUT);
+        vehicule.setCategorie(CategorieVehicule.CITADINE);
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+        vehicule.setTarifJournalier(TARIF_DEFAUT);
+        return create(vehicule);
     }
 
     @Override

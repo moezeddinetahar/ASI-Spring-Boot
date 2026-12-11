@@ -10,9 +10,12 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.domain.RoleEmploye;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.MultiChoicesException;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.io.Rapport;
 import tn.esprit.autoloc.io.RapportFactory;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.dto.AgenceVehiculesDTO;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -21,6 +24,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -192,5 +196,41 @@ class AgenceServiceImplTest {
 
         assertThat(resultat.getEffectif()).isZero();
         verify(employeService, never()).create(any());
+    }
+
+    // ---------- recherches ----------
+
+    @Test
+    void findByNomRetourneLAgenceUnique() {
+        Agence lac = agence(1L, "Lac", "71123456");
+        when(repository.findByNom("Lac")).thenReturn(List.of(lac));
+
+        assertThat(service.findByNom("Lac")).isSameAs(lac);
+    }
+
+    @Test
+    void findByNomLeveUneExceptionSiIntrouvable() {
+        when(repository.findByNom("Inconnue")).thenReturn(List.of());
+
+        assertThatThrownBy(() -> service.findByNom("Inconnue"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Agence introuvable avec le nom Inconnue");
+    }
+
+    @Test
+    void findByNomLeveUneExceptionSiPlusieursResultats() {
+        when(repository.findByNom("Lac"))
+                .thenReturn(List.of(agence(1L, "Lac", "71123456"), agence(2L, "Lac", "71654321")));
+
+        assertThatThrownBy(() -> service.findByNom("Lac"))
+                .isInstanceOf(MultiChoicesException.class);
+    }
+
+    @Test
+    void findAllAvecNombreVehiculesDelegueAuDepot() {
+        List<AgenceVehiculesDTO> resultat = List.of(new AgenceVehiculesDTO(1L, "Lac", 3L));
+        when(repository.findAllAvecNombreVehicules()).thenReturn(resultat);
+
+        assertThat(service.findAllAvecNombreVehicules()).isEqualTo(resultat);
     }
 }

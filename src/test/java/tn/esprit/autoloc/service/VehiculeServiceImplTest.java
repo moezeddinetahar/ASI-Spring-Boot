@@ -21,6 +21,9 @@ import tn.esprit.autoloc.repository.IEquipementRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +47,9 @@ class VehiculeServiceImplTest {
     @Mock
     private IEquipementRepository equipementRepository;
 
+    // horloge figée : 11/12/2026 10:30:00 UTC
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-11T10:30:00Z"), ZoneOffset.UTC);
+
     private VehiculeServiceImpl service;
 
     @BeforeEach
@@ -53,7 +59,7 @@ class VehiculeServiceImplTest {
                 "standard", new StandardOffre(),
                 "weekend", new WeekendOffre(),
                 "longueDuree", new LongueDureeOffre());
-        service = new VehiculeServiceImpl(repository, offres, agenceRepository, equipementRepository);
+        service = new VehiculeServiceImpl(repository, offres, agenceRepository, equipementRepository, CLOCK);
     }
 
     private static Vehicule vehicule(Long id, String tarif) {
@@ -119,7 +125,7 @@ class VehiculeServiceImplTest {
     @Test
     void calculTarifRefuseUneOffreNonSupportee() {
         VehiculeServiceImpl sansOffres =
-                new VehiculeServiceImpl(repository, Map.of(), agenceRepository, equipementRepository);
+                new VehiculeServiceImpl(repository, Map.of(), agenceRepository, equipementRepository, CLOCK);
         Vehicule v = vehicule(1L, "100");
 
         assertThatThrownBy(() -> sansOffres.calculTarif(v, 2, VehiculeOffre.STANDARD))
@@ -218,5 +224,58 @@ class VehiculeServiceImplTest {
         assertThat(resultat.getMarque()).isEqualTo("Kia");
         assertThat(resultat.getStatut()).isEqualTo(StatutVehicule.LOUE);
         assertThat(resultat.getTarifJournalier()).isEqualByComparingTo("150");
+    }
+
+    // ---------- JPQL ----------
+
+    @Test
+    void findByImmatriculationRetourneLeVehicule() {
+        Vehicule v = vehicule(1L, "100");
+        when(repository.rechercherParImmatriculation("123TU4567")).thenReturn(Optional.of(v));
+
+        assertThat(service.findByImmatriculation("123TU4567")).isSameAs(v);
+    }
+
+    @Test
+    void findByImmatriculationLeveUneExceptionSiIntrouvable() {
+        when(repository.rechercherParImmatriculation("000TU0000")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findByImmatriculation("000TU0000"))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("Vehicule introuvable avec l'immatriculation 000TU0000");
+    }
+
+    @Test
+    void findByEffectifAgenceMinimumDelegueAuDepot() {
+        List<Vehicule> vehicules = List.of(vehicule(1L, "100"));
+        when(repository.rechercherParEffectifAgenceMinimum(5)).thenReturn(vehicules);
+
+        assertThat(service.findByEffectifAgenceMinimum(5)).isEqualTo(vehicules);
+    }
+
+    @Test
+    void findMarquesDelegueAuDepot() {
+        when(repository.listerMarques()).thenReturn(List.of("Kia", "Toyota"));
+
+        assertThat(service.findMarques()).containsExactly("Kia", "Toyota");
+    }
+
+    @Test
+    void findTarifSuperieurALaMoyenneDelegueAuDepot() {
+        List<Vehicule> vehicules = List.of(vehicule(1L, "200"), vehicule(2L, "150"));
+        when(repository.rechercherTarifSuperieurALaMoyenne()).thenReturn(vehicules);
+
+        assertThat(service.findTarifSuperieurALaMoyenne()).containsExactlyElementsOf(vehicules);
+    }
+
+    @Test
+    void createParDefautUtiliseLaDateCouranteDansLImmatriculation() {
+        when(repository.save(any(Vehicule.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Vehicule resultat = service.createParDefaut();
+
+        assertThat(resultat.getImmatriculation()).isEqualTo("DEF20261211103000");
+        assertThat(resultat.getStatut()).isEqualTo(StatutVehicule.DISPONIBLE);
+        assertThat(resultat.getTarifJournalier()).isEqualByComparingTo("50");
     }
 }

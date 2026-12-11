@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.repository.dto.AgenceVehiculesDTO;
 import tn.esprit.autoloc.service.IAgenceEmployes;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.service.IAgenceSimulation;
@@ -94,9 +95,19 @@ public class AgenceController {
         }
         return agenceMapper.toDTO(agenceEmployes.updateAvecEmployes(id, agence));
     }
-    @PostMapping ("/findByNom")
+    @Operation(summary = "Rechercher une agence par son nom exact")
+    @ApiResponse(responseCode = "200", description = "Agence trouvée")
+    @ApiResponse(responseCode = "300", description = "Plusieurs agences portent ce nom")
+    @ApiResponse(responseCode = "404", description = "Agence introuvable")
+    @GetMapping("/recherche-nom")
     public AgenceDTO findByNom(@RequestParam String nom) {
         return agenceMapper.toDTO(agenceService.findByNom(nom));
+    }
+
+    @Operation(summary = "Lister les agences avec leur nombre de véhicules")
+    @GetMapping("/nombre-vehicules")
+    public List<AgenceVehiculesDTO> findAllAvecNombreVehicules() {
+        return agenceService.findAllAvecNombreVehicules();
     }
 
     @Operation(summary = "Rechercher les agences par une partie de leur adresse")
